@@ -1,5 +1,17 @@
 package strategy;
 
-public class LookStrategy {
+public class LookStrategy implements DispatchStrategy{
+
+	@Override
+	public void assignCalls() {
+		// TODO Auto-generated method stub
+		
+	}
+
+	@Override
+	public void decideDirection() {
+		// TODO Auto-generated method stub
+		
+	}
 
 }
