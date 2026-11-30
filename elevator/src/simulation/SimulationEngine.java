@@ -8,7 +8,7 @@ public class SimulationEngine {
 	private Elevator[] elevators;
     private Call[] calls;
     private DispatchStrategy strategy;
-    private int currentTick;
+    private int currentTick; // 현재 틱
     
 	// Tick 타이머 제어용 필드
     private boolean isRunning;
@@ -37,7 +37,7 @@ public class SimulationEngine {
         }
     }
     
-    // Tick 시스템 정지
+    // 시뮬레이션 정지
     public void stop() {
         isRunning = false;
         System.out.println("=== 시뮬레이션 종료 ===");
