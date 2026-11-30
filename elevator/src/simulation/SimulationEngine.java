@@ -31,7 +31,7 @@ public class SimulationEngine {
             stepTick(); // 1 Tick 진행
 
             // 임시 안전장치: 무한 루프 방지용 (나중에 '모든 Call 완료 시 stop()'으로 교체!)
-            if (currentTick >= 20) {
+            if (currentTick >= 100) {
                 stop();
             }
         }
@@ -43,12 +43,54 @@ public class SimulationEngine {
         System.out.println("=== 시뮬레이션 종료 ===");
         //calculateResult();
     }
-    public void stepTick() { // Tick 넘어갈 때 모든 걸 업데이트하는 핵심 메소드!!
+    
+    // 현재 상태 출력하는 임시 함수
+    private void printTickStatus() {
+        System.out.println("=== [Tick " + currentTick + "] ===");
+        for (int i = 0; i < elevators.length; i++) {
+            if (elevators[i] != null) {
+                System.out.println("  " + elevators[i].getId() + "호기 | 현재 층: " 
+                        + elevators[i].getCurrentFloor() + "층 | 방향: " 
+                        + elevators[i].getDirection());
+            }
+        }
+    }
+    
+    // Tick 넘어갈 때 모든 걸 업데이트하는 핵심 메소드!!
+    public void stepTick() {
+    		// 1. 현재 Tick에 발생한 호출 깨우기 (UNOCCURRED -> WAITING)
+    		for (int i = 0; i < calls.length; i++) {
+    			if (calls[i] != null && calls[i].getRequestTick() == this.currentTick) {
+    				calls[i].setStatus("WAITING");
+    			}
+    		}
+    		
+    		// 2. 대기 중인 호출을 엘리베이터에 배정
+    		strategy.assignCalls(elevators, calls);
+    		
+    		// 3. 각 엘리베이터 승객 하차 후 탑승
+    		for (int j = 0; j < elevators.length; j++) {
+    			elevators[j].alight(currentTick);
+			elevators[j].board(calls, currentTick);
+    		}
+    		
+    		// 4. 다음 Tick에 움직일 방향(1, -1, 0) 결정
+    		strategy.decideDirection(elevators);
+    		
+    		// 5. 결정된 방향으로 한 층 이동
+    		for (int j = 0; j < elevators.length; j++) {
+    			elevators[j].move();
+    		}
+    
+    		printTickStatus();
+    		this.currentTick++;
+    }
+    
+    // 최종 점수 계산
+    public void calculateResult() {
     	
     }
-    public void calculateResult() { // 최종 점수 계산
-    	
-    }
+    
     public int getCurrentTick() {
         return currentTick;
     }
