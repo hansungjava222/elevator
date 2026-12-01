@@ -1,15 +1,18 @@
 package strategy;
 
+import model.Call;
+import model.Elevator;
+
 public class ScanStrategy implements DispatchStrategy {
 
 	@Override
-	public void assignCalls() {
+	public void assignCalls(Elevator[] elevators, Call[] calls) {
 		// TODO Auto-generated method stub
 		
 	}
 
 	@Override
-	public void decideDirection() {
+	public void decideDirection(Elevator[] elevators) {
 		// TODO Auto-generated method stub
 		
 	}
