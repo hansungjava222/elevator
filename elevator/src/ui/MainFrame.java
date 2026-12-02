@@ -5,7 +5,8 @@ import javax.swing.border.*;
 import java.awt.*;
 
 public class MainFrame extends JFrame {
-
+	public static final int ELEVATOR_COUNT = 3; // 엘리베이터 총 대수 선언
+	
 	 private final CardLayout cardLayout = new CardLayout(); //화면 전환을 관리하는 객체 생성
 	    private final JPanel root = new JPanel(cardLayout); //root 참조변수에 객체 생성후 대입
 

@@ -9,7 +9,7 @@ public class Call {
 	private int alightTick; //하차할 때의 Tick.
 	private String status; //미발생(UNOCCURRED), 대기(WAITING), 탑승(BOARDED), 완료(COMPLETED)
 	
-	//생성자
+	//생성자(초기화)
 	public Call(int id, int startFloor, int targetFloor, int requestTick) {
 		this.id = id;	
 		this.startFloor = startFloor;

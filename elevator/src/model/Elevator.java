@@ -8,12 +8,14 @@ public class Elevator {
 	//private boolean[] targetFloors; 
 	private int movedFloors; //총 몇 층 움직였는지 누적하는 카운터. 최종 점수 계산용.
 	public static final int MAX_CAPACITY = 10; // 최대 정원 상수
+	public static final int MIN_FLOOR = 1;  // 지하 2층(1 -> B2)
+	public static final int MAX_FLOOR = 14; // 지상 12층(14 -> 12F)
 	private int usedExtraSlots; //현재 사용 중인 슬롯 개수(CustomSlotStrategy용)
 	
-	//생성자
+	//생성자(초기화)
 	public Elevator(int id) {
 		this.id = id;
-		this.currentFloor = 1; //초기 위치: 1층
+		this.currentFloor = 3; //초기 위치: 1층
 		this.direction = 0; //초기 상태: 정지 상태
 		this.passengers = new Call[MAX_CAPACITY]; //최대 탑승 승객: 10
 		this.movedFloors = 0;
