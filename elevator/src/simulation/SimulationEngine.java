@@ -9,10 +9,11 @@ public class SimulationEngine {
     private Call[] calls;
     private DispatchStrategy strategy;
     private int currentTick; // 현재 틱
+    private double averageWaitTime; // 최종 점수 계산용
+    private int totalMovedFloors;
     
 	// Tick 타이머 제어용 필드
     private boolean isRunning;
-    private int tickIntervalMs = 1000;
     
     public void init(Elevator[] elevators, Call[] calls, DispatchStrategy strategy) { // 초기화
     		this.currentTick = 0;
@@ -30,8 +31,8 @@ public class SimulationEngine {
         while (isRunning) {
             stepTick(); // 1 Tick 진행
 
-            // 임시 안전장치: 무한 루프 방지용 (나중에 '모든 Call 완료 시 stop()'으로 교체!)
-            if (currentTick >= 100) {
+            // 모든 호출이 완료되었거나, 비상 안전 제한(500 Tick)에 도달하면 종료
+            if (isAllCompleted() || currentTick >= 500) {
                 stop();
             }
         }
@@ -44,6 +45,19 @@ public class SimulationEngine {
         //calculateResult();
     }
     
+    // 모든 Call의 상태가 COMPLETED인지 확인 [AI]
+    private boolean isAllCompleted() {
+        if (calls == null) return true;
+        
+        for (int i = 0; i < calls.length; i++) {
+            if (calls[i] != null && !calls[i].getStatus().equals("COMPLETED")) {
+                return false; // 하나라도 완료되지 않은 호출이 있으면 false
+            }
+        }
+        return true;
+    }
+    
+    /*
     // 현재 상태 출력하는 임시 함수
     private void printTickStatus() {
         System.out.println("=== [Tick " + currentTick + "] ===");
@@ -55,6 +69,7 @@ public class SimulationEngine {
             }
         }
     }
+    */
     
     // Tick 넘어갈 때 모든 걸 업데이트하는 핵심 메소드!!
     public void stepTick() {
@@ -75,20 +90,20 @@ public class SimulationEngine {
     		}
     		
     		// 4. 다음 Tick에 움직일 방향(1, -1, 0) 결정
-    		strategy.decideDirection(elevators);
+    		strategy.decideDirection(elevators, calls);
     		
     		// 5. 결정된 방향으로 한 층 이동
     		for (int j = 0; j < elevators.length; j++) {
     			elevators[j].move();
     		}
     
-    		printTickStatus();
+    		//printTickStatus();
     		this.currentTick++;
     }
     
     // 최종 점수 계산
     public void calculateResult() {
-    	
+    		
     }
     
     public int getCurrentTick() {

@@ -47,7 +47,7 @@ public class SimulationController {
         this.panelCompare = panelCompare;
         this.showShaft = showShaft;
         this.showCompare = showCompare;
-        timer = new Timer(250, e -> stepTick());
+        timer = new Timer(1000, e -> stepTick());
         panelSettings.setOnRun(this::start);
         panelSettings.setOnReset(this::reset);
         panelSettings.setOnParallel(this::startParallel);

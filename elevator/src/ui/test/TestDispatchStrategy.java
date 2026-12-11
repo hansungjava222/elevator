@@ -14,7 +14,7 @@ public class TestDispatchStrategy implements DispatchStrategy {
     }
 
     @Override
-    public void decideDirection(Elevator[] elevators) {
+    public void decideDirection(Elevator[] elevators, Call[] calls) {
         boolean[] assigned = new boolean[calls.length];
         for (Elevator elevator : elevators) {
             int floor = elevator.getCurrentFloor();
@@ -53,4 +53,10 @@ public class TestDispatchStrategy implements DispatchStrategy {
     private int floorIndex(int floor) {
         return floor > 0 ? floor - 1 : floor;
     }
+
+	@Override
+	public int calcCost(Elevator elevator, Call call) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
 }

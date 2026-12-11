@@ -12,7 +12,13 @@ public class CustomSlotStrategy implements DispatchStrategy {
 	}
 
 	@Override
-	public void decideDirection(Elevator[] elevators) {
+	public int calcCost(Elevator elevator, Call call) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	public void decideDirection(Elevator[] elevators, Call[] calls) {
 		// TODO Auto-generated method stub
 		
 	}
