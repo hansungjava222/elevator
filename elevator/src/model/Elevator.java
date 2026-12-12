@@ -9,7 +9,7 @@ public class Elevator {
 	public static final int MAX_CAPACITY = 10; // 최대 정원 상수
 	public static final int MIN_FLOOR = -2;  // 지하 2층(B2)
 	public static final int MAX_FLOOR = 12; // 지상 12층(12F)
-	private int usedExtraSlots; //현재 사용 중인 슬롯 개수(CustomSlotStrategy용)
+	private int slot; //현재 사용 중인 슬롯 개수(CustomSlotStrategy용)
 	
 	//생성자(초기화)
 	public Elevator(int id) {
@@ -18,7 +18,7 @@ public class Elevator {
 		this.direction = 0; //초기 상태: 정지 상태
 		this.passengers = new Call[MAX_CAPACITY]; //최대 탑승 승객: 10
 		this.movedFloors = 0;
-		this.usedExtraSlots = 0;
+		this.slot = 0;
 	}
 	
 	// 층 이동 처리 함수
@@ -58,6 +58,9 @@ public class Elevator {
 				passengers[j].getTargetFloor() == this.currentFloor) {
 					passengers[j].setStatus("COMPLETED");
 					passengers[j].setAlightTick(currentTick);
+					if (passengers[j].isUsedSlot()) { // 슬롯을 점유했던 승객이면 하차 시 반납
+						freeSlot();
+					}
 					passengers[j] = null;
 					// break; 삭제! (같은 층에 여러 명이 동시에 내릴 수 있음) [AI 도움]
 			}
@@ -109,10 +112,15 @@ public class Elevator {
 	public void setMovedFloors(int movedFloors) {
 		this.movedFloors = movedFloors;
 	}
-	public int getUsedExtraSlots() {
-		return usedExtraSlots;
+	public int getSlot() {
+		return slot;
 	}
-	public void setUsedExtraSlots(int usedExtraSlots) {
-		this.usedExtraSlots = usedExtraSlots;
+	public void allocateSlot() {
+		this.slot++;
+	}
+	public void freeSlot() {
+		if (this.slot > 0) { // 0 미만 방지 안전장치
+			this.slot--;
+		}
 	}
 }

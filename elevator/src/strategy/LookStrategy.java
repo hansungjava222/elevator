@@ -28,8 +28,7 @@ public class LookStrategy implements DispatchStrategy{
 		}
 	}
 
-	@Override
-	public int calcCost(Elevator elevator, Call call) {
+	private int calcCost(Elevator elevator, Call call) {
 		int cur = elevator.getCurrentFloor();
 		int start = call.getStartFloor();
 
@@ -119,7 +118,8 @@ public class LookStrategy implements DispatchStrategy{
 		// 이 호기에 배정되어 기다리고 있는 호출의 출발층 확인
 		if (calls != null) {
 			for (int i = 0; i < calls.length; i++) {
-				if (calls[i] != null && calls[i].getStatus().equals("WAITING")
+				if (calls[i] != null 
+						&& calls[i].getStatus().equals("WAITING")
 						&& calls[i].getAssignedElevatorId() == elevator.getId()) {
 					
 					if (direction == 1 && calls[i].getStartFloor() > elevator.getCurrentFloor())

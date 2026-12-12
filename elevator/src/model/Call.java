@@ -10,6 +10,7 @@ public class Call {
 	private String status; //미발생(UNOCCURRED), 대기(WAITING), 탑승(BOARDED), 완료(COMPLETED)
 	private int direction; //이동 방향
 	private int assignedElevatorId; // 배정된 호기 번호 (-1: 미배정) [AI 도움]
+	private boolean usedSlot; // 슬롯을 사용하여 배정된 호출인지 여부 (기본값 false)
 	
 	//생성자(초기화)
 	public Call(int id, int startFloor, int targetFloor, int requestTick) {
@@ -81,5 +82,11 @@ public class Call {
 	}
 	public void setAssignedElevatorId(int assignedElevatorId) {
 		this.assignedElevatorId = assignedElevatorId;
+	}
+	public boolean isUsedSlot() { // Getter
+		return usedSlot;
+	}
+	public void setUsedSlot(boolean usedSlot) { // Setter
+		this.usedSlot = usedSlot;
 	}
 }

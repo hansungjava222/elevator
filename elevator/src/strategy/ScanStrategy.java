@@ -28,23 +28,24 @@ public class ScanStrategy implements DispatchStrategy {
 		}
 	}
 	
-	@Override
-	public int calcCost(Elevator elevator, Call call) {
+	private int calcCost(Elevator elevator, Call call) {
 		/*
 		if (elevator.getDirection() == 0) {
 			return Math.abs(elevator.getCurrentFloor() - call.getStartFloor());
 		}
-		if (elevator.getDirection() == 1 && call.getDirection() == 1
+		if (elevator.getDirection() == 1
+				&& call.getDirection() == 1
 				&& elevator.getCurrentFloor() <= call.getStartFloor()) {
 			return call.getStartFloor() - elevator.getCurrentFloor();
 		}
-		if (elevator.getDirection() == -1 && call.getDirection() == -1
+		if (elevator.getDirection() == -1 
+				&& call.getDirection() == -1
 				&& elevator.getCurrentFloor() >= call.getStartFloor()) {
 			return elevator.getCurrentFloor() - call.getStartFloor();
 		}
 		*/
 		
-		// -> 0층이 없는데 그 점을 고려하지 않고 계산하는 문제 해결 [AI]
+		// -> 0층이 없는데 그 점을 고려하지 않고 계산하는 문제 해결 [AI 도움]
 		int cur = elevator.getCurrentFloor();
 		int start = call.getStartFloor();
 

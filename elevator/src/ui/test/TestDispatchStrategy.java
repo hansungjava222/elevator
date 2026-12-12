@@ -53,10 +53,4 @@ public class TestDispatchStrategy implements DispatchStrategy {
     private int floorIndex(int floor) {
         return floor > 0 ? floor - 1 : floor;
     }
-
-	@Override
-	public int calcCost(Elevator elevator, Call call) {
-		// TODO Auto-generated method stub
-		return 0;
-	}
 }

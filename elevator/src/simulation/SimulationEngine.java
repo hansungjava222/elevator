@@ -31,8 +31,8 @@ public class SimulationEngine {
         while (isRunning) {
             stepTick(); // 1 Tick 진행
 
-            // 모든 호출이 완료되었거나, 비상 안전 제한(500 Tick)에 도달하면 종료
-            if (isAllCompleted() || currentTick >= 500) {
+            // 모든 호출이 완료되면 종료
+            if (isAllCompleted()) {
                 stop();
             }
         }
