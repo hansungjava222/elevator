@@ -8,7 +8,7 @@ import ui.panels.ComparePanel;
 import java.awt.*;
 
 public class MainFrame extends JFrame {
-
+	
 	 private final CardLayout cardLayout = new CardLayout(); //화면 전환을 관리하는 객체 생성
 	    private final JPanel root = new JPanel(cardLayout); //root 참조변수에 객체 생성후 대입
 

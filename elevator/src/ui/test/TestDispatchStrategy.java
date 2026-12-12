@@ -14,7 +14,7 @@ public class TestDispatchStrategy implements DispatchStrategy {
     }
 
     @Override
-    public void decideDirection(Elevator[] elevators) {
+    public void decideDirection(Elevator[] elevators, Call[] calls) {
         boolean[] assigned = new boolean[calls.length];
         for (Elevator elevator : elevators) {
             int floor = elevator.getCurrentFloor();
