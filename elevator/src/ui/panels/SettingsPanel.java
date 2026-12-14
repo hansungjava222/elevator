@@ -26,7 +26,6 @@ public class SettingsPanel extends RoundedPanel {
     private CustomButton deleteButton;
     private int nextId = 1;
     private boolean running;
-    private JCheckBox testMode;
     private Runnable onReset = this::resetCalls;
 
     public SettingsPanel() {
@@ -49,33 +48,13 @@ public class SettingsPanel extends RoundedPanel {
             GREEN, Color.WHITE, null, 13, Font.BOLD, 7);
         size(parallelButton, 196, 42);
         add(parallelButton);
-        add(Box.createVerticalStrut(8));
-        // 실제 전략이 완성되기 전에는 테스트 모드로 UI 확인
-        testMode = new JCheckBox("UI 테스트 모드", true);
-        testMode.setOpaque(false);
-        testMode.setFont(new Font("맑은 고딕", Font.PLAIN, 12));
-        testMode.setForeground(MUTED);
-        testMode.setToolTipText("임시 전략으로 동작 확인 (실제 알고리즘 비교 아님)");
-        size(testMode, 196, 23);
-        add(testMode);
         add(Box.createVerticalGlue());
 
         // 버튼 이벤트 연결
         addButton.addActionListener(e -> addCall());
         deleteButton.addActionListener(e -> deleteCall());
         resetButton.addActionListener(e -> onReset.run());
-        comboStrategy.addActionListener(e -> updateRunText());
-        testMode.addActionListener(e -> updateRunText());
-        updateRunText();
-    }
-
-    private void updateRunText() {
-        runButton.setText(isTestMode() ? "테스트 운행" : getSelectedStrategy() + " 실행");
-        parallelButton.setText(isTestMode() ? "3개 스레드 테스트" : "3개 스레드 병렬 실행");
-    }
-
-    public boolean isTestMode() {
-        return testMode.isSelected();
+        comboStrategy.addActionListener(e -> runButton.setText(getSelectedStrategy() + " 실행"));
     }
 
     public void setOnParallel(Runnable action) {
@@ -325,7 +304,6 @@ public class SettingsPanel extends RoundedPanel {
         runButton.setEnabled(!running);
         deleteButton.setEnabled(!running && callList.getSelectedIndex() >= 0);
         parallelButton.setEnabled(!running);
-        testMode.setEnabled(!running);
     }
 
     // 엔진에서 바뀐 호출 상태만 목록에 반영
