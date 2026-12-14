@@ -9,8 +9,6 @@ public class SimulationEngine {
     private Call[] calls;
     private DispatchStrategy strategy;
     private int currentTick; // 현재 틱
-    private double averageWaitTime; // 최종 점수 계산용
-    private int totalMovedFloors;
     
 	// Tick 타이머 제어용 필드
     private boolean isRunning;
@@ -41,8 +39,6 @@ public class SimulationEngine {
     // 시뮬레이션 정지
     public void stop() {
         isRunning = false;
-        System.out.println("=== 시뮬레이션 종료 ===");
-        //calculateResult();
     }
     
     // 모든 Call의 상태가 COMPLETED인지 확인 [AI]
@@ -56,20 +52,6 @@ public class SimulationEngine {
         }
         return true;
     }
-    
-    /*
-    // 현재 상태 출력하는 임시 함수
-    private void printTickStatus() {
-        System.out.println("=== [Tick " + currentTick + "] ===");
-        for (int i = 0; i < elevators.length; i++) {
-            if (elevators[i] != null) {
-                System.out.println("  " + elevators[i].getId() + "호기 | 현재 층: " 
-                        + elevators[i].getCurrentFloor() + "층 | 방향: " 
-                        + elevators[i].getDirection());
-            }
-        }
-    }
-    */
     
     // Tick 넘어갈 때 모든 걸 업데이트하는 핵심 메소드!!
     public void stepTick() {
@@ -96,17 +78,45 @@ public class SimulationEngine {
     		for (int j = 0; j < elevators.length; j++) {
     			elevators[j].move();
     		}
-    
-    		//printTickStatus();
-    		this.currentTick++;
-    }
-    
-    // 최종 점수 계산
-    public void calculateResult() {
     		
+    		this.currentTick++;
     }
     
     public int getCurrentTick() {
         return currentTick;
+    }
+    
+    // 평균 대기시간 계산
+    public double getAverageWaitTime() {
+        if (calls == null || calls.length == 0) return 0.0;
+        int total = 0;
+        for (int i = 0; i < calls.length; i++) {
+            if (calls[i] != null) {
+                total += calls[i].getBoardTick() - calls[i].getRequestTick();
+            }
+        }
+        return (double) total / calls.length;
+    }
+    
+    // 총 이동 층수 계산
+    public int getTotalMovedFloors() {
+        if (elevators == null) return 0;
+        int total = 0;
+        for (int i = 0; i < elevators.length; i++) {
+            if (elevators[i] != null) {
+                total += elevators[i].getMovedFloors();
+            }
+        }
+        return total;
+    }
+    
+    // 최종 점수 계산 (대기시간 점수 × 0.7 + 이동 층수 점수 × 0.3)
+    public double calculateScore() {
+    		// 반비례 감소
+    		// 왜 하필 0.1과 0.02을 곱할까? => 체급 맞추기
+    		// 평균 대기시간(Tick)과 총 이동 층수(층)는 기본 숫자 크기(스케일)가 약 5배 차이 나기 때문 [AI]
+        double waitScore = 100.0 / (1.0 + getAverageWaitTime() * 0.1);
+        double moveScore = 100.0 / (1.0 + getTotalMovedFloors() * 0.02);
+        return waitScore * 0.7 + moveScore * 0.3;
     }
 }

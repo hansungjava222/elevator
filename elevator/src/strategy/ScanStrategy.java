@@ -29,23 +29,7 @@ public class ScanStrategy implements DispatchStrategy {
 	}
 	
 	private int calcCost(Elevator elevator, Call call) {
-		/*
-		if (elevator.getDirection() == 0) {
-			return Math.abs(elevator.getCurrentFloor() - call.getStartFloor());
-		}
-		if (elevator.getDirection() == 1
-				&& call.getDirection() == 1
-				&& elevator.getCurrentFloor() <= call.getStartFloor()) {
-			return call.getStartFloor() - elevator.getCurrentFloor();
-		}
-		if (elevator.getDirection() == -1 
-				&& call.getDirection() == -1
-				&& elevator.getCurrentFloor() >= call.getStartFloor()) {
-			return elevator.getCurrentFloor() - call.getStartFloor();
-		}
-		*/
 		
-		// -> 0층이 없는데 그 점을 고려하지 않고 계산하는 문제 해결 [AI 도움]
 		int cur = elevator.getCurrentFloor();
 		int start = call.getStartFloor();
 
@@ -59,7 +43,7 @@ public class ScanStrategy implements DispatchStrategy {
 			return Elevator.getDistance(cur, start);
 		}
 		
-		return NOT_AVAILABLE; // 이번 틱에는 배정 불가(안 함)
+		return NOT_AVAILABLE; // 이번 틱에는 배정 안 함
 	}
 	
 	@Override

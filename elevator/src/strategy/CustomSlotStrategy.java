@@ -6,7 +6,7 @@ import model.Elevator;
 public class CustomSlotStrategy implements DispatchStrategy {
 	
 	private static final int MAX_SLOTS = 2; // 추가 픽업 최대 허용 슬롯
-	private boolean isExtraPickup; // 추가 픽업이냐??
+	private boolean isExtraPickup; // 추가 픽업이냐?
 	
 	@Override
 	public void assignCalls(Elevator[] elevators, Call[] calls) {
@@ -47,14 +47,6 @@ public class CustomSlotStrategy implements DispatchStrategy {
 		int start = call.getStartFloor();
 		int distance = Elevator.getDistance(cur, start);
 		
-		/*
-		if (distance <= 1
-				&& elevator.getDirection() != 0
-				&& elevator.getDirection() == call.getDirection()) {
-			return distance;
-		}
-		*/
-		
 		if (elevator.getDirection() == 0) {
 			return distance;
 		}
@@ -79,7 +71,7 @@ public class CustomSlotStrategy implements DispatchStrategy {
 			}
 		}
 		
-		return NOT_AVAILABLE; // 이번 틱에는 배정 불가(안 함)
+		return NOT_AVAILABLE; // 이번 틱에는 배정 안 함
 	}
 
 	@Override
@@ -93,19 +85,6 @@ public class CustomSlotStrategy implements DispatchStrategy {
 				continue;
 			}
 			
-			/*
-			// 올라가는 중인데 바로 1층 아래(cur - 1)에 내 대기 호출이 있으면 잠깐 후진
-			if (elevators[i].getDirection() == 1
-					&& hasWaitingCall(elevators[i], calls, elevators[i].getCurrentFloor() - 1)) {
-				elevators[i].setDirection(-1);
-			}
-			// 내려가는 중인데 바로 1층 위(cur + 1)에 내 대기 호출이 있으면 잠깐 후진
-			else if (elevators[i].getDirection() == -1
-					&& hasWaitingCall(elevators[i], calls, elevators[i].getCurrentFloor() + 1)) {
-				elevators[i].setDirection(1);
-			}
-			*/
-			// -> 0층이 없는데 그 점을 고려하지 않고 계산하는 문제 해결 [AI 도움]
 			// 올라가는 중인데 바로 1층 아래에 내 대기 호출이 있으면 잠깐 후진: CustomSlot 알고리즘의 핵심!!
 			if (elevators[i].getDirection() == 1
 					&& hasWaitingCall(elevators[i], calls, floorBehind(elevators[i].getCurrentFloor(), 1))) {
