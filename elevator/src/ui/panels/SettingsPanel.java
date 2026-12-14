@@ -11,6 +11,8 @@ public class SettingsPanel extends RoundedPanel {
     private static final Color LIGHT = new Color(0xF6F8F9);
     private static final Color BORDER = new Color(0xD2DAE0);
     private static final Color GREEN = new Color(0x097F75);
+    private static final int CALL_ROW_HEIGHT = 18;
+    private static final int CALL_LIST_HEIGHT = 8 * CALL_ROW_HEIGHT + 2;
 
     // 나중에 이벤트와 SimulationEngine을 연결할 때 사용할 변수
     private CustomComboBox<String> comboStrategy, comboStartFloor, comboTargetFloor;
@@ -24,11 +26,10 @@ public class SettingsPanel extends RoundedPanel {
     private CustomButton deleteButton;
     private int nextId = 1;
     private boolean running;
-    private JCheckBox testMode;
     private Runnable onReset = this::resetCalls;
 
     public SettingsPanel() {
-        super(232, 630, 0);
+        super(232, 660, 0);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         // Figma: content-stack은 x=18, action은 x=14
         setBorder(BorderFactory.createEmptyBorder(18, 14, 0, 0));
@@ -36,9 +37,9 @@ public class SettingsPanel extends RoundedPanel {
         JPanel row = new JPanel();
         row.setOpaque(false);
         row.setLayout(new BoxLayout(row, BoxLayout.X_AXIS));
-        size(row, 200, 442);
         row.add(Box.createHorizontalStrut(4));
         row.add(createContentStack());
+        size(row, 200, row.getPreferredSize().height);
         add(row);
         add(Box.createVerticalStrut(12));
 
@@ -47,33 +48,13 @@ public class SettingsPanel extends RoundedPanel {
             GREEN, Color.WHITE, null, 13, Font.BOLD, 7);
         size(parallelButton, 196, 42);
         add(parallelButton);
-        add(Box.createVerticalStrut(8));
-        // 실제 전략이 완성되기 전에는 테스트 모드로 UI 확인
-        testMode = new JCheckBox("UI 테스트 모드", true);
-        testMode.setOpaque(false);
-        testMode.setFont(new Font("맑은 고딕", Font.PLAIN, 12));
-        testMode.setForeground(MUTED);
-        testMode.setToolTipText("임시 전략으로 동작 확인 (실제 알고리즘 비교 아님)");
-        size(testMode, 196, 23);
-        add(testMode);
         add(Box.createVerticalGlue());
 
         // 버튼 이벤트 연결
         addButton.addActionListener(e -> addCall());
         deleteButton.addActionListener(e -> deleteCall());
         resetButton.addActionListener(e -> onReset.run());
-        comboStrategy.addActionListener(e -> updateRunText());
-        testMode.addActionListener(e -> updateRunText());
-        updateRunText();
-    }
-
-    private void updateRunText() {
-        runButton.setText(isTestMode() ? "테스트 운행" : getSelectedStrategy() + " 실행");
-        parallelButton.setText(isTestMode() ? "3개 스레드 테스트" : "3개 스레드 병렬 실행");
-    }
-
-    public boolean isTestMode() {
-        return testMode.isSelected();
+        comboStrategy.addActionListener(e -> runButton.setText(getSelectedStrategy() + " 실행"));
     }
 
     public void setOnParallel(Runnable action) {
@@ -82,7 +63,6 @@ public class SettingsPanel extends RoundedPanel {
 
     private JPanel createContentStack() {
         JPanel panel = column();
-        size(panel, 196, 442);
 
         // 제목과 설명 (auto-layout, gap 3px)
         JPanel header = column();
@@ -128,7 +108,7 @@ public class SettingsPanel extends RoundedPanel {
         panel.add(Box.createVerticalStrut(8));
 
         // 등록된 호출 (빈 상태 또는 스크롤 가능한 호출 목록)
-        callListPanel = new RoundedPanel(196, 38, 0, 6, LIGHT, null);
+        callListPanel = new RoundedPanel(196, CALL_LIST_HEIGHT, 0, 6, LIGHT, null);
         callListPanel.setLayout(new BorderLayout());
         callListLabel = new CustomLabel("아직 등록된 호출이 없습니다", 11, Font.PLAIN, MUTED);
         callListLabel.setHorizontalAlignment(SwingConstants.CENTER);
@@ -140,7 +120,7 @@ public class SettingsPanel extends RoundedPanel {
         callList.setForeground(TEXT);
         callList.setSelectionBackground(new Color(0xDDEDEA));
         callList.setSelectionForeground(TEXT);
-        callList.setFixedCellHeight(18);
+        callList.setFixedCellHeight(CALL_ROW_HEIGHT);
         callList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         callList.setCellRenderer(new DefaultListCellRenderer() {
             @Override
@@ -150,9 +130,9 @@ public class SettingsPanel extends RoundedPanel {
                     list, value, index, selected, focus);
                 if (value instanceof Call) {
                     Call call = (Call) value;
-                    label.setText("#" + call.getId() + "  " + floorName(call.getStartFloor())
+                    label.setText("<html>#" + call.getId() + " " + floorName(call.getStartFloor())
                         + " → " + floorName(call.getTargetFloor()) + " · T" + call.getRequestTick()
-                        + " " + statusName(call.getStatus()));
+                        + " " + coloredStatus(call.getStatus()) + "</html>");
                 }
                 return label;
             }
@@ -176,10 +156,10 @@ public class SettingsPanel extends RoundedPanel {
             deleteButton.setEnabled(!running && callList.getSelectedIndex() >= 0));
 
         JPanel listField = column();
-        size(listField, 196, 58);
+        size(listField, 196, 15 + 5 + CALL_LIST_HEIGHT);
         listField.add(listHeader);
         listField.add(Box.createVerticalStrut(5));
-        size(callListPanel, 196, 38);
+        size(callListPanel, 196, CALL_LIST_HEIGHT);
         listField.add(callListPanel);
         panel.add(listField);
         panel.add(Box.createVerticalStrut(8));
@@ -191,15 +171,15 @@ public class SettingsPanel extends RoundedPanel {
         panel.add(divider);
         panel.add(Box.createVerticalStrut(8));
 
-        // 실행 및 초기화 (동작은 나중에 연결)
+        // 실행 및 초기화
         runButton = new CustomButton("SCAN 실행", 196, 42, LIGHT,
-            new Color(0x777F87), BORDER, 12, Font.BOLD, 6);
+            TEXT, BORDER, 13, Font.BOLD, 6);
         size(runButton, 196, 42);
         panel.add(runButton);
         panel.add(Box.createVerticalStrut(8));
 
         resetButton = new CustomButton("초기화", 196, 32, Color.WHITE,
-            MUTED, BORDER, 12, Font.PLAIN, 6);
+            TEXT, BORDER, 13, Font.BOLD, 6);
         size(resetButton, 196, 32);
         panel.add(resetButton);
         return panel;
@@ -324,7 +304,6 @@ public class SettingsPanel extends RoundedPanel {
         runButton.setEnabled(!running);
         deleteButton.setEnabled(!running && callList.getSelectedIndex() >= 0);
         parallelButton.setEnabled(!running);
-        testMode.setEnabled(!running);
     }
 
     // 엔진에서 바뀐 호출 상태만 목록에 반영
@@ -341,12 +320,12 @@ public class SettingsPanel extends RoundedPanel {
         callList.repaint();
     }
 
-    private String statusName(String status) {
+    private String coloredStatus(String status) {
         switch (status) {
-            case "WAITING": return "대기";
-            case "BOARDED": return "탑승";
-            case "COMPLETED": return "완료";
-            default: return "미발생";
+            case "WAITING": return "<font color='#8A4B00'>대기</font>";
+            case "BOARDED": return "<font color='#185CBC'>탑승</font>";
+            case "COMPLETED": return "<font color='#08685A'>완료</font>";
+            default: return "<font color='#5C6470'>미발생</font>";
         }
     }
 

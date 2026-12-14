@@ -16,11 +16,11 @@ import ui.panels.SettingsPanel;
 import ui.panels.ShaftPanel;
 import ui.panels.ResultPanel;
 import ui.panels.ComparePanel;
-import ui.test.TestDispatchStrategy;
-import ui.test.TestElevator;
 
 // GUI 제어는 EDT에서, 병렬 계산은 별도의 작업 스레드에서 처리
 public class SimulationController {
+    private static final int TICKS_AFTER_LAST_REQUEST = 100;
+
     private final SettingsPanel panelSettings;
     private final ShaftPanel panelShaft;
     private final ResultPanel panelResult;
@@ -54,8 +54,7 @@ public class SimulationController {
         panelSettings.setRunning(false);
     }
 
-    private DispatchStrategy createStrategy(String name, boolean testMode) {
-        if (testMode) return new TestDispatchStrategy();
+    private DispatchStrategy createStrategy(String name) {
         switch (name) {
             case "SCAN": return new ScanStrategy();
             case "LOOK": return new LookStrategy();
@@ -71,9 +70,9 @@ public class SimulationController {
             return false;
         }
         for (Call call : calls) {
-            if (call.getRequestTick() > 1000) {
+            if (call.getRequestTick() > Integer.MAX_VALUE - TICKS_AFTER_LAST_REQUEST) {
                 showShaft.run();
-                panelShaft.setStatus("테스트용 발생 Tick 제한: 1000");
+                panelShaft.setStatus("발생 Tick이 지원 범위를 초과했습니다.");
                 return false;
             }
         }
@@ -84,11 +83,10 @@ public class SimulationController {
         if (running) return;
         Call[] calls = panelSettings.getCalls();
         if (!validateCalls(calls)) return;
-        boolean test = panelSettings.isTestMode();
-        singleRun = new Run(calls, panelSettings.getSelectedStrategy(), test);
+        singleRun = new Run(calls, panelSettings.getSelectedStrategy());
         showShaft.run();
         panelResult.resetResult();
-        panelResult.setMode(test ? "UI 테스트 결과 · 임시 전략" : "한 번에 하나씩 실행");
+        panelResult.setMode("한 번에 하나씩 실행");
         running = true;
         panelSettings.setRunning(true);
         lblStep.setText("02 / 05 · 시뮬레이션 실행");
@@ -123,15 +121,13 @@ public class SimulationController {
             panelShaft.setElevatorFloor(elevator.getId(), elevator.getCurrentFloor());
         }
         panelSettings.updateCallStatuses(singleRun.calls);
-        panelShaft.setStatus((singleRun.test ? "테스트 · " : "") + "Tick "
-                + singleRun.engine.getCurrentTick() + " · 실행 중");
+        panelShaft.setStatus("Tick " + singleRun.engine.getCurrentTick() + " · 실행 중");
     }
 
     private void stopSingle(String status, boolean completed) {
         timer.stop();
         if (singleRun != null) {
             panelSettings.updateCallStatuses(singleRun.calls);
-            if (singleRun.test) status = "테스트 · " + status;
         }
         singleRun = null;
         running = false;
@@ -144,7 +140,6 @@ public class SimulationController {
     public void startParallel() {
         if (running) return;
         if (!validateCalls(panelSettings.getCalls())) return;
-        boolean test = panelSettings.isTestMode();
         final int id = ++runId;
         finished = 0;
         succeeded = 0;
@@ -155,17 +150,17 @@ public class SimulationController {
         panelResult.resetResult();
         panelResult.setMode("병렬 결과는 중앙 화면에 표시");
         showCompare.run();
-        panelCompare.begin(test);
+        panelCompare.begin();
         lblStep.setText("04 / 05 · 병렬 실행");
 
         pool = Executors.newFixedThreadPool(3);
         for (int i = 0; i < names.length; i++) {
             final int index = i;
             // EDT에서 호출 복사. 작업 스레드는 Swing 객체에 접근하지 않음.
-            final Run run = new Run(panelSettings.getCalls(), names[i], test);
+            final Run run = new Run(panelSettings.getCalls(), names[i]);
             pool.submit(() -> {
                 Outcome outcome = calculate(run);
-                SwingUtilities.invokeLater(() -> acceptResult(id, index, outcome, test));
+                SwingUtilities.invokeLater(() -> acceptResult(id, index, outcome));
             });
         }
         pool.shutdown(); // 등록된 세 작업이 모두 끝나면 스레드 종료
@@ -188,7 +183,7 @@ public class SimulationController {
     }
 
     // 결과만 EDT로 전달하여 Swing의 스레드 안전성 유지
-    private void acceptResult(int id, int index, Outcome outcome, boolean test) {
+    private void acceptResult(int id, int index, Outcome outcome) {
         if (id != runId || !running) return;
         panelCompare.finish(index, outcome.success, outcome.wait, outcome.move, outcome.status);
         finished++;
@@ -197,8 +192,7 @@ public class SimulationController {
             running = false;
             pool = null;
             panelSettings.setRunning(false);
-            panelCompare.setSummary((test ? "테스트 · 성능 비교 아님 · " : "")
-                + "완료 " + succeeded + " / " + names.length + " · 점수 계산 미연결");
+            panelCompare.setSummary("완료 " + succeeded + " / " + names.length + " · 점수 계산 미연결");
             lblStep.setText("05 / 05 · 병렬 실행 결과");
         }
     }
@@ -229,20 +223,18 @@ public class SimulationController {
         final SimulationEngine engine = new SimulationEngine();
         final Elevator[] elevators = new Elevator[startFloors.length];
         final Call[] calls;
-        final boolean test;
         final int maxTick;
 
-        Run(Call[] calls, String name, boolean test) {
+        Run(Call[] calls, String name) {
             this.calls = calls;
-            this.test = test;
             int lastRequest = 0;
             for (Call call : calls) lastRequest = Math.max(lastRequest, call.getRequestTick());
-            maxTick = lastRequest + 100; // 기존 임시 안전 제한
+            maxTick = lastRequest + TICKS_AFTER_LAST_REQUEST;
             for (int i = 0; i < elevators.length; i++) {
-                elevators[i] = test ? new TestElevator(i + 1) : new Elevator(i + 1);
+                elevators[i] = new Elevator(i + 1);
                 elevators[i].setCurrentFloor(startFloors[i]);
             }
-            engine.init(elevators, calls, createStrategy(name, test));
+            engine.init(elevators, calls, createStrategy(name));
         }
 
         String step() {
