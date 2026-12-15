@@ -98,14 +98,19 @@ public class SimulationController {
     void stepTick() {
         if (!running || singleRun == null) return;
         try {
+            int tick = singleRun.engine.getCurrentTick();
             String failure = singleRun.step();
             if (failure != null) {
                 stopSingle(failure, false);
                 return;
             }
             updateScreen();
+            if (singleRun.boardedAt(tick)) {
+                BoardingSound.play();
+            }
             if (singleRun.allCompleted()) {
-                panelResult.setResult(singleRun.averageWait(), singleRun.totalMove());
+                Outcome outcome = singleRun.completedOutcome();
+                panelResult.setResult(outcome.wait, outcome.move, outcome.score);
                 stopSingle("Tick " + singleRun.engine.getCurrentTick() + " · 완료", true);
             } else if (singleRun.limitReached()) {
                 stopSingle("Tick 제한 도달 · 미완료", false);
@@ -170,29 +175,29 @@ public class SimulationController {
         try {
             while (!Thread.currentThread().isInterrupted() && !run.limitReached()) {
                 String failure = run.step();
-                if (failure != null) return new Outcome(false, 0, 0, failure);
+                if (failure != null) return new Outcome(failure);
                 if (run.allCompleted()) {
-                    return new Outcome(true, run.averageWait(), run.totalMove(), "완료");
+                    return run.completedOutcome();
                 }
             }
-            return new Outcome(false, 0, 0, "Tick 제한 또는 실행 취소");
+            return new Outcome("Tick 제한 또는 실행 취소");
         } catch (RuntimeException e) {
             e.printStackTrace();
-            return new Outcome(false, 0, 0, "운행 오류 · 콘솔 확인");
+            return new Outcome("운행 오류 · 콘솔 확인");
         }
     }
 
     // 결과만 EDT로 전달하여 Swing의 스레드 안전성 유지
     private void acceptResult(int id, int index, Outcome outcome) {
         if (id != runId || !running) return;
-        panelCompare.finish(index, outcome.success, outcome.wait, outcome.move, outcome.status);
+        panelCompare.finish(index, outcome.success, outcome.wait, outcome.move, outcome.score, outcome.status);
         finished++;
         if (outcome.success) succeeded++;
         if (finished == names.length) {
             running = false;
             pool = null;
             panelSettings.setRunning(false);
-            panelCompare.setSummary("완료 " + succeeded + " / " + names.length + " · 점수 계산 미연결");
+            panelCompare.setSummary("완료 " + succeeded + " / " + names.length);
             lblStep.setText("05 / 05 · 병렬 실행 결과");
         }
     }
@@ -255,20 +260,20 @@ public class SimulationController {
             return true;
         }
 
+        boolean boardedAt(int tick) {
+            for (Call call : calls) {
+                if (call.getBoardTick() == tick) return true;
+            }
+            return false;
+        }
+
         boolean limitReached() {
             return engine.getCurrentTick() >= maxTick;
         }
 
-        double averageWait() {
-            long total = 0;
-            for (Call call : calls) total += (long) call.getBoardTick() - call.getRequestTick();
-            return (double) total / calls.length;
-        }
-
-        int totalMove() {
-            int total = 0;
-            for (Elevator elevator : elevators) total += elevator.getMovedFloors();
-            return total;
+        Outcome completedOutcome() {
+            return new Outcome(true, engine.getAverageWaitTime(), engine.getTotalMovedFloors(),
+                engine.calculateScore(), "완료");
         }
     }
 
@@ -276,11 +281,18 @@ public class SimulationController {
         final boolean success;
         final double wait;
         final int move;
+        final double score;
         final String status;
-        Outcome(boolean success, double wait, int move, String status) {
+
+        Outcome(String status) {
+            this(false, 0, 0, 0, status);
+        }
+
+        Outcome(boolean success, double wait, int move, double score, String status) {
             this.success = success;
             this.wait = wait;
             this.move = move;
+            this.score = score;
             this.status = status;
         }
     }
