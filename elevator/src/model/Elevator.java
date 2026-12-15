@@ -14,7 +14,7 @@ public class Elevator {
 	//생성자(초기화)
 	public Elevator(int id) {
 		this.id = id;
-		this.currentFloor = 1; //초기 위치: 1층
+		this.currentFloor = 1;
 		this.direction = 0; //초기 상태: 정지 상태
 		this.passengers = new Call[MAX_CAPACITY]; //최대 탑승 승객: 10
 		this.movedFloors = 0;
@@ -57,7 +57,6 @@ public class Elevator {
 				passengers[j].getStatus().equals("BOARDED") &&
 				passengers[j].getTargetFloor() == this.currentFloor) {
 					passengers[j].setStatus("COMPLETED");
-					passengers[j].setAlightTick(currentTick);
 					if (passengers[j].isUsedSlot()) { // 슬롯을 점유했던 승객이면 하차 시 반납
 						freeSlot();
 					}

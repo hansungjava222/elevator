@@ -42,7 +42,7 @@ public class LookStrategy implements DispatchStrategy{
 			return Elevator.getDistance(cur, start);
 		}
 		
-		return NOT_AVAILABLE; // 이번 틱에는 배정 불가
+		return NOT_AVAILABLE; // 이번 틱에는 배정 안 함
 	}
 
 	@Override
