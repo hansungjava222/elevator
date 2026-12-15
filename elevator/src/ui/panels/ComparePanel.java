@@ -7,6 +7,8 @@ import ui.components.CustomLabel;
 import ui.components.RoundedPanel;
 
 public class ComparePanel extends RoundedPanel {
+    private static final String EMPTY_METRICS = "평균 대기시간 —   |   총 이동 층수 —   |   최종 점수 —";
+
     private final Color text = new Color(0x232B30);
     private final Color muted = new Color(0x777E85);
     private final Color green = new Color(0x097F75);
@@ -35,7 +37,7 @@ public class ComparePanel extends RoundedPanel {
             header.add(new CustomLabel(title, 15, Font.BOLD, text), BorderLayout.WEST);
             header.add(states[i], BorderLayout.EAST);
             card.add(header, BorderLayout.NORTH);
-            metrics[i] = new CustomLabel("평균 대기시간 —   |   총 이동 층수 —", 13, Font.PLAIN, text);
+            metrics[i] = new CustomLabel(EMPTY_METRICS, 13, Font.PLAIN, text);
             card.add(metrics[i], BorderLayout.CENTER);
             add(card);
             add(Box.createVerticalStrut(12));
@@ -48,15 +50,16 @@ public class ComparePanel extends RoundedPanel {
         for (int i = 0; i < names.length; i++) {
             states[i].setText("실행 중");
             states[i].setForeground(muted);
-            metrics[i].setText("평균 대기시간 —   |   총 이동 층수 —");
+            metrics[i].setText(EMPTY_METRICS);
         }
     }
 
-    public void finish(int index, boolean success, double wait, int move, String status) {
+    public void finish(int index, boolean success, double wait, int move, double score, String status) {
         states[index].setText(success ? "완료" : "미완료");
         states[index].setForeground(success ? green : new Color(0xA54732));
         metrics[index].setText(success
-            ? String.format(Locale.ROOT, "평균 대기시간 %.1f Tick   |   총 이동 층수 %d층", wait, move)
+            ? String.format(Locale.ROOT, "평균 대기시간 %.1f Tick   |   총 이동 층수 %d층   |   최종 점수 %.2f점",
+                wait, move, score)
             : status);
     }
 

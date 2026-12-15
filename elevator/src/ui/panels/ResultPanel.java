@@ -41,7 +41,7 @@ public class ResultPanel extends RoundedPanel {
 
         // 최종 점수
         scoreLabel = new CustomLabel("—", 30, Font.BOLD, textColor);
-        addMetric("최종 점수 (비교 후)", scoreLabel, "3개 전략 결과 확보 후 계산");
+        addMetric("최종 점수", scoreLabel, "실행 후 계산");
 
         // 남은 공간을 아래쪽에 배치
         add(Box.createVerticalGlue());
@@ -69,14 +69,10 @@ public class ResultPanel extends RoundedPanel {
     }
 
     // 실행 결과 표시 (Swing EDT에서 호출)
-    public void setResult(double averageWait, int movedFloors) {
+    public void setResult(double averageWait, int movedFloors, double score) {
         waitLabel.setText(String.format(Locale.ROOT, "%.1f Tick", averageWait));
         moveLabel.setText(movedFloors + " 층");
-    }
-
-    // 세 가지 전략 비교 후 점수 표시
-    public void setScore(double score) {
-        scoreLabel.setText(String.format(Locale.ROOT, "%.2f", score));
+        scoreLabel.setText(String.format(Locale.ROOT, "%.2f점", score));
     }
 
     public void setMode(String text) {
