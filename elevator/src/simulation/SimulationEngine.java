@@ -10,17 +10,18 @@ public class SimulationEngine {
     private DispatchStrategy strategy;
     private int currentTick; // 현재 틱
     
-	// Tick 타이머 제어용 필드
-    private boolean isRunning;
+	// Tick 타이머 제어용 필드, 실제로 안쓰여서 주석처리
+    // private boolean isRunning;
     
     public void init(Elevator[] elevators, Call[] calls, DispatchStrategy strategy) { // 초기화
     		this.currentTick = 0;
-        this.isRunning = false;
+        //this.isRunning = false; // 안쓰임
         this.elevators = elevators; // 다른 함수에서도 써야되기 때문에, 클래스 전체가 공유하는 필드로 옮겨담아야 함.
         this.calls = calls;
         this.strategy = strategy;
     }
     
+    /* 만들긴 했으나 실제로 시뮬레이션에선 안쓰이는 부분. 관련 명령 SimulationController에서 수행함(함수 중복).
     // 시뮬레이션 시작
     public void start() {
         if (isRunning) return;
@@ -52,32 +53,35 @@ public class SimulationEngine {
         }
         return true;
     }
+    */
     
     // Tick 넘어갈 때 모든 걸 업데이트하는 핵심 메소드!!
     public void stepTick() {
-    		// 1. 현재 Tick에 발생한 호출 깨우기 (UNOCCURRED -> WAITING)
+    	
+    		// move 함수를 1번으로 수정!! 그래야 화면(ui)에 보이는 call 상태와 실제 엔진 내부의 상태 싱크가 맞음.
+		// 1. 직전 tick에서 결정한 방향으로 한 층 이동
+		for (int j = 0; j < elevators.length; j++) {
+			elevators[j].move();
+		}
+		
+    		// 2. 현재 Tick에 발생한 호출 깨우기 (UNOCCURRED -> WAITING)
     		for (int i = 0; i < calls.length; i++) {
     			if (calls[i] != null && calls[i].getRequestTick() == this.currentTick) {
     				calls[i].setStatus("WAITING");
     			}
     		}
     		
-    		// 2. 대기 중인 호출을 엘리베이터에 배정
+    		// 3. 대기 중인 호출을 엘리베이터에 배정
     		strategy.assignCalls(elevators, calls);
     		
-    		// 3. 각 엘리베이터 승객 하차 후 탑승
+    		// 4. 각 엘리베이터 승객 하차 후 탑승
     		for (int j = 0; j < elevators.length; j++) {
     			elevators[j].alight(currentTick);
 			elevators[j].board(calls, currentTick);
     		}
     		
-    		// 4. 다음 Tick에 움직일 방향(1, -1, 0) 결정
+    		// 5. 다음 Tick에 움직일 방향(1, -1, 0) 결정
     		strategy.decideDirection(elevators, calls);
-    		
-    		// 5. 결정된 방향으로 한 층 이동
-    		for (int j = 0; j < elevators.length; j++) {
-    			elevators[j].move();
-    		}
     		
     		this.currentTick++;
     }
